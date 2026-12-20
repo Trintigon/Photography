@@ -76,23 +76,23 @@
 
 :root{
   /* ---- ground ---- */
-  --bg:#08090a;
-  --bg-raise:#101113;
-  --bg-sunk:#050506;
-  --veil:rgba(8,9,10,.72);
+  --bg:#0c1119;
+  --bg-raise:#141a24;
+  --bg-sunk:#070a0f;
+  --veil:rgba(12,17,25,.72);
 
   /* ---- ink ---- */
-  --ink:#f2f3f5;
-  --ink-dim:#9ea3a9;
-  --ink-faint:#838891;
+  --ink:#e7ebf0;
+  --ink-dim:#a3abb8;
+  --ink-faint:#858e9c;
 
   /* ---- rules ---- */
-  --line:rgba(242,243,245,.10);
-  --line-mid:rgba(242,243,245,.18);
+  --line:rgba(231,235,240,.10);
+  --line-mid:rgba(231,235,240,.18);
 
   /* ---- signal. Interactive states only, never decoration. ---- */
-  --signal:#5fe3f0;
-  --signal-dim:rgba(95,227,240,.28);
+  --signal:#ff6a1f;
+  --signal-dim:rgba(255,106,31,.28);
 
   /* ---- type ---- */
   --sans:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -152,7 +152,7 @@ img{display:block;max-width:100%}
 figure{margin:0}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-::selection{background:var(--signal);color:#05080a}
+::selection{background:var(--signal);color:#0c1119}
 
 :focus-visible{
   outline:2px solid var(--signal);
@@ -328,8 +328,8 @@ body.menu-open .burger i:nth-child(2){transform:translateY(-5px) rotate(-45deg);
 .hero__media::after{
   content:"";position:absolute;inset:0;
   background:
-    linear-gradient(to top,var(--bg) 2%,rgba(8,9,10,.35) 38%,rgba(8,9,10,.12) 70%),
-    linear-gradient(to right,rgba(8,9,10,.55),rgba(8,9,10,0) 55%);
+    linear-gradient(to top,var(--bg) 2%,rgba(12,17,25,.35) 38%,rgba(12,17,25,.12) 70%),
+    linear-gradient(to right,rgba(12,17,25,.55),rgba(12,17,25,0) 55%);
 }
 .hero__inner{position:relative;z-index:1;width:100%}
 .hero .h-display{
@@ -450,7 +450,7 @@ body.menu-open .burger i:nth-child(2){transform:translateY(-5px) rotate(-45deg);
 }
 .tile::after{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(to top,rgba(5,5,6,.92),rgba(5,5,6,.1) 48%,transparent 72%);
+  background:linear-gradient(to top,rgba(7,10,15,.92),rgba(7,10,15,.1) 48%,transparent 72%);
   opacity:0;transition:opacity var(--base) var(--ease);
 }
 .tile:hover img,.tile:focus-visible img{filter:brightness(1.06)}
@@ -487,7 +487,7 @@ body.menu-open .burger i:nth-child(2){transform:translateY(-5px) rotate(-45deg);
 }
 .tile figcaption p{
   margin:.45rem 0 0;max-width:48ch;
-  font-size:var(--t-sm);line-height:1.55;color:rgba(242,243,245,.82);
+  font-size:var(--t-sm);line-height:1.55;color:rgba(231,235,240,.82);
 }
 .tile.is-hidden{display:none}
 
@@ -572,7 +572,7 @@ body.menu-open .burger i:nth-child(2){transform:translateY(-5px) rotate(-45deg);
   transform:translateY(101%);
   transition:transform var(--slow) var(--ease-out);
 }
-.btn:hover{color:#05080a;border-color:var(--signal)}
+.btn:hover{color:#0c1119;border-color:var(--signal)}
 .btn:hover::before{transform:translateY(0)}
 .form-note{margin:0;font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-faint)}
 
@@ -599,7 +599,7 @@ body.menu-open .burger i:nth-child(2){transform:translateY(-5px) rotate(-45deg);
 .lightbox{
   position:fixed;inset:0;z-index:100;
   display:flex;align-items:center;justify-content:center;
-  background:rgba(5,5,6,.96);
+  background:rgba(7,10,15,.96);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   opacity:0;visibility:hidden;
   transition:opacity var(--base) var(--ease),visibility var(--base);
@@ -630,7 +630,7 @@ body.lb-open .header{opacity:0;pointer-events:none;transition:opacity var(--fast
   transition:border-color var(--base) var(--ease),color var(--base) var(--ease),
              background-color var(--base) var(--ease);
 }
-.lb-nav:hover{border-color:var(--signal);color:var(--signal);background:rgba(95,227,240,.06)}
+.lb-nav:hover{border-color:var(--signal);color:var(--signal);background:rgba(255,106,31,.06)}
 .lb-prev{left:clamp(.5rem,2.5vw,2rem)}
 .lb-next{right:clamp(.5rem,2.5vw,2rem)}
 .lb-count{
@@ -641,7 +641,7 @@ body.lb-open .header{opacity:0;pointer-events:none;transition:opacity var(--fast
 .lb-cap{
   position:absolute;bottom:3.4rem;left:50%;transform:translateX(-50%);
   width:min(62ch,88vw);text-align:center;
-  font-size:var(--t-sm);line-height:1.55;color:rgba(242,243,245,.82);
+  font-size:var(--t-sm);line-height:1.55;color:rgba(231,235,240,.82);
 }
 .lb-cap p{margin:0}
 .lb-cap span{
