@@ -64,6 +64,85 @@
     revealables.forEach(function (el) { el.classList.add("is-in"); });
   }
 
+  /* ---------- genie scroll (home strip only) ----------
+     The row bends into a tunnel as the section crosses the viewport and
+     flattens again on the way out. Everything is a pure function of
+     scroll position, so scrolling back up plays it backwards exactly and
+     no scroll event is ever intercepted or cancelled. */
+  var genie = $("genie"), genieRow = $("genieRow");
+  if (genie && genieRow && !still) {
+    var cards = Array.prototype.slice.call(genieRow.querySelectorAll(".genie__card"));
+    var centres = [], halfSpan = 1, frame = 0;
+
+    /* Cache each card's UNTRANSFORMED centre, measured from .genie's own
+       padding box (it is position:relative, so it is the offsetParent).
+       Reading a live rect here would feed the transform back into its own
+       input and oscillate. */
+    var narrow = window.matchMedia("(max-width:760px)");
+
+    var measure = function () {
+      /* One shared height, derived so the row fills the space exactly
+         instead of overflowing it — six frames at a fixed height came to
+         well over twice the viewport. On a phone the row is meant to
+         overflow and snap, so the CSS height stands. */
+      if (narrow.matches) {
+        genie.style.removeProperty("--gh");
+      } else {
+        var sumAr = 0;
+        for (var j = 0; j < cards.length; j++) {
+          sumAr += parseFloat(getComputedStyle(cards[j]).getPropertyValue("--ar")) || 1.5;
+        }
+        var gap = parseFloat(getComputedStyle(genieRow).columnGap) || 0;
+        var avail = genie.clientWidth - gap * (cards.length - 1);
+        var cap = Math.min(window.innerHeight * 0.58, 520);
+        if (sumAr > 0 && avail > 0) {
+          genie.style.setProperty("--gh", Math.max(120, Math.min(cap, avail / sumAr)) + "px");
+        }
+      }
+      centres = cards.map(function (c) { return c.offsetLeft + c.offsetWidth / 2; });
+      halfSpan = Math.max(1, Math.min(genieRow.scrollWidth, genie.clientWidth) / 2);
+    };
+
+    var draw = function () {
+      frame = 0;
+      var box = genie.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+
+      /* 0 as the section's top meets the bottom of the viewport, peak as it
+         reaches mid-screen, 1 as it settles against the top. Measured over
+         one viewport rather than the section's full pass, so the arc always
+         finishes inside the scroll the page actually has — otherwise the row
+         comes to rest mid-bend at the end of a short document. */
+      var p = (vh - box.top) / vh;
+      p = p < 0 ? 0 : p > 1 ? 1 : p;
+      genie.style.setProperty("--bend", Math.sin(p * Math.PI).toFixed(4));
+
+      /* The flat card sits wherever the visible span is centred — the middle
+         of the row on a desktop, the middle of the screen on a phone, which
+         is why this is measured against the scroll position and not the index. */
+      var visCentre = genie.scrollLeft + genie.clientWidth / 2 - (genieRow.offsetLeft || 0);
+      for (var i = 0; i < cards.length; i++) {
+        var u = (centres[i] - visCentre) / halfSpan;
+        u = u < -1.25 ? -1.25 : u > 1.25 ? 1.25 : u;
+        cards[i].style.setProperty("--u", u.toFixed(4));
+        cards[i].style.setProperty("--u2", (u * u).toFixed(4));
+      }
+    };
+
+    var schedule = function () { if (!frame) frame = requestAnimationFrame(draw); };
+    var remeasure = function () { measure(); schedule(); };
+
+    measure();
+    draw();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", remeasure, { passive: true });
+    genie.addEventListener("scroll", schedule, { passive: true });   /* the phone strip */
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    Array.prototype.forEach.call(genieRow.querySelectorAll("img"), function (img) {
+      if (!img.complete) img.addEventListener("load", remeasure, { once: true });
+    });
+  }
+
   /* ---------- gallery filtering (front page only) ---------- */
   var grids = Array.prototype.slice.call(document.querySelectorAll(".grid"));
   var tiles = Array.prototype.slice.call(document.querySelectorAll(".tile"));
