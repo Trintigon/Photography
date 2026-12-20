@@ -102,11 +102,31 @@ def groups_block(data, by_id, which):
     """The generated #groups container. On the portfolio page that is one grid
     per category; on the home page it is the single unfiltered strip."""
     if which == "home":
-        figs = [figure(by_id[h["id"]], h["shape"], [], i + 1)
-                for i, h in enumerate(data.get("home", []))]
-        inner = ('    <div class="grid">\n' + "\n\n".join(figs) + "\n    </div>")
-        cols = sum(SPAN[h["shape"]] for h in data.get("home", []))
-        return inner, [("home", len(figs), cols)]
+        # The home strip is a row, not a mosaic: equal height, width from each
+        # file's real proportions so nothing is cropped, and it is the row the
+        # scroll-driven bend acts on.
+        figs = []
+        for i, h in enumerate(data.get("home", []), 1):
+            f = by_id[h["id"]]
+            size = jpeg_size(ROOT / "images" / f'{f["id"]}.jpg')
+            if not size:
+                sys.exit(f"could not read the size of images/{f['id']}.jpg")
+            ar = size[0] / size[1]
+            cap = caption(f, i)
+            cap = f'\n          <figcaption>{cap}</figcaption>' if cap else ""
+            figs.append(
+                f'        <figure class="tile genie__card" style="--ar:{ar:.4f}"'
+                f' tabindex="0">\n'
+                f'          <img src="images/{f["id"]}.jpg" alt="{esc(f["alt"])}"'
+                f' width="{size[0]}" height="{size[1]}" loading="lazy">\n'
+                f'          <svg viewBox="0 0 91.93 100" class="mark tile__mark" aria-hidden="true"><use href="#mark"/></svg>'
+                f'{cap}\n'
+                f'        </figure>')
+        inner = ('    <div class="genie" id="genie">\n'
+                 '      <div class="genie__row" id="genieRow">\n'
+                 + "\n\n".join(figs)
+                 + "\n      </div>\n    </div>")
+        return inner, [("home strip", len(figs), 0)]
 
     blocks, tally, n = [], [], 0
     for g in GROUP_ORDER:

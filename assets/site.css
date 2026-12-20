@@ -844,3 +844,93 @@ body.lb-open .header{opacity:0;pointer-events:none;transition:opacity var(--fast
   }
   .reveal{opacity:1;transform:none}
 }
+
+/* ============================================================
+   GENIE SCROLL
+   The selected strip is a flat row of frames. As the section
+   crosses the viewport it bends into a tunnel and flattens out
+   again — sin(progress · π), so it is zero at both ends and the
+   whole thing is a pure function of scroll position. Scrolling
+   back up runs it backwards for free; nothing is hijacked, no
+   scroll is intercepted, nothing is pinned.
+
+   --bend (0–1) is written once per animation frame by site.js.
+   --u is each card's signed distance from the centre of the
+   visible span, recomputed from untransformed layout so the
+   transform can never feed back into its own input.
+   ============================================================ */
+.genie{
+  position:relative;              /* the offsetParent site.js measures from */
+  /* Runway. The arc needs enough page left beneath it to finish flattening,
+     or the row comes to rest mid-bend at the bottom of the document. */
+  padding-block:clamp(1rem,3vh,2rem) clamp(2.5rem,9vh,5.5rem);
+  perspective:1400px;
+  perspective-origin:50% 50%;
+  /* edge to edge: the tunnel wants the whole width, not the text column */
+  margin-inline:calc(var(--pad) * -1);
+  --gh:clamp(13rem,30vw,25rem);   /* every frame the same height */
+  --depth:460px;                  /* how far the edges fall away */
+  --angle:34deg;                  /* how far they turn to face you */
+  --squeeze:70px;                 /* how much the row draws in     */
+  --bend:0;                       /* flat until JS says otherwise  */
+}
+.genie__row{
+  display:flex;align-items:center;justify-content:center;
+  gap:clamp(.5rem,1vw,1rem);
+  transform-style:preserve-3d;
+  /* The cards translate to negative Z, which puts them behind the row's own
+     plane in the 3D scene — the row then swallowed every click and the
+     gallery was unclickable the whole time it was bent. The row holds
+     nothing interactive, so it steps out of the way. */
+  pointer-events:none;
+}
+.genie__card{
+  flex:0 0 auto;
+  grid-column:auto;                        /* .tile is built for a grid */
+  height:var(--gh);
+  aspect-ratio:var(--ar,1.5);
+  width:auto;
+  --u:0; --u2:0;
+  pointer-events:auto;
+  transform:
+    translateX(calc(var(--u) * -1 * var(--bend) * var(--squeeze)))
+    translateZ(calc(var(--u2) * -1 * var(--bend) * var(--depth)))
+    rotateY(calc(var(--u) * -1 * var(--bend) * var(--angle)));
+  transform-origin:50% 50%;
+  will-change:transform;
+  backface-visibility:hidden;
+}
+.genie__card img{transform:none}            /* no scale under a 3D turn */
+.genie__card:hover img,.genie__card:focus-visible img{transform:none}
+
+/* Narrow screens: six frames in a tunnel is unreadable, so the row
+   becomes a touch-native snapping strip. The bend stays, gentler, and
+   --u is measured against the screen rather than the row, so whatever
+   is under your thumb is the flat card at the centre of the tunnel. */
+@media(max-width:760px){
+  .genie{
+    --gh:clamp(11rem,52vw,17rem);
+    --depth:200px; --angle:18deg; --squeeze:0px;
+    overflow-x:auto; overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    margin-inline:calc(var(--pad) * -1);
+    padding-inline:var(--pad);
+  }
+  .genie::-webkit-scrollbar{display:none}
+  .genie{perspective:900px}
+  .genie__row{justify-content:flex-start}
+  .genie__card{scroll-snap-align:center}
+  /* Captions are always-on at this width, which turns the half-card at the
+     edge into a column of stray words. --u2 already says how far each card
+     is from the centre of the screen, so the caption rides it: only the
+     frame you have swiped to is captioned. */
+  .genie__card figcaption{opacity:calc(1 - var(--u2) * 4)}
+}
+
+/* Anyone who asked for less motion gets the row and nothing else. */
+@media(prefers-reduced-motion:reduce){
+  .genie{--bend:0 !important;--depth:0px;--angle:0deg;--squeeze:0px}
+  .genie__card{transform:none;will-change:auto}
+}

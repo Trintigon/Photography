@@ -1,5 +1,5 @@
 {
-  "_comment": "frames = the Portfolio page, in page order. home = the short strip on index.html, which reuses frames by id but may give them a different shape. A shape has to match the file's real aspect ratio or the frame is cropped.",
+  "_comment": "frames = the Portfolio page, in page order. home = the strip on index.html that the scroll-driven bend acts on. It reuses frames by id; the shape is vestigial there, since the row sizes every frame to one height from its real proportions. A shape has to match the file's real aspect ratio or the frame is cropped.",
   "home": [
     {
       "id": "torii-clouds",
@@ -10,15 +10,7 @@
       "shape": "tile--tall"
     },
     {
-      "id": "monks-procession",
-      "shape": "tile--half"
-    },
-    {
       "id": "jesus-12",
-      "shape": "tile--half"
-    },
-    {
-      "id": "sparkler-night",
       "shape": "tile--wide"
     },
     {
