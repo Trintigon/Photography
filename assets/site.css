@@ -229,18 +229,19 @@ h1, h2, h3 { font-weight: 500; }
 .card__meta span:not(.n) { white-space: nowrap; }
 .card__meta .n::before { opacity: 1; transform: rotate(-7deg) scale(1); }
 
-.projects {
+.projects {                        /* a plain rail: same columns, same box, every piece */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(var(--gap) * 1.5) var(--gap);
-  align-items: end;
+  align-items: start;
 }
-.project[data-n="4"] { grid-column: span 2; }
 .project__frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-.project__frame { grid-column: span 1; }
-.project[data-n="1"] .frame__open { width: auto; background: none; }
-.project[data-n="1"] .project__frame img { width: auto; max-height: 26rem; }
-.project__frame--lead, .project[data-n="1"] .project__frame { grid-column: 1 / -1; }
+.project__frame { grid-column: 1 / -1; }
+.project__frame .frame__open { aspect-ratio: 4 / 3; background: #e6e5e0; }
+.project__frame .frame__open img { width: 100%; height: 100%; object-fit: contain; }
+.project__frame ~ .project__frame { grid-column: span 1; }
+.project__frame ~ .project__frame .frame__open { aspect-ratio: 1; }
+.project__frame ~ .project__frame .frame__open img { object-fit: cover; }
 .project__tag {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem;
   margin: -.6rem 0 0 .9rem; padding: .6rem .9rem .65rem;
@@ -353,7 +354,12 @@ h1, h2, h3 { font-weight: 500; }
 }
 
 /* ---------- small screens ---------- */
+@media (max-width: 1100px) {
+  .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 760px) {
+  .projects { grid-template-columns: minmax(0, 1fr); }
   .hang { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem .9rem; }
   .frame, .frame--tall, .frame--sq { grid-column: span 1; }
   .frame--full, .frame--wide, .frame--half, .frame--sq6,
@@ -367,7 +373,6 @@ h1, h2, h3 { font-weight: 500; }
   .entry { grid-template-columns: 1fr; align-items: start; gap: 0; }
   .entry__frame { width: 100%; }
   .entry .card { margin: -.75rem .75rem 0; position: relative; z-index: 1; }
-  .project[data-n="4"] { grid-column: auto; }
   .contact { grid-template-columns: 1fr; }
   .foot span:last-child { margin-left: 0; }
   .lightbox { padding: 1rem .75rem 4.5rem; }
