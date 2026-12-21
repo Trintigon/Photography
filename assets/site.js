@@ -31,9 +31,16 @@
   /* ---------- mobile menu ---------- */
   var burger = $("burger");
   var nav = $("nav");
+  /* whatever sits behind an open menu or photo is taken out of reach */
+  var setInert = function (selector, on) {
+    Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
+      el.inert = on;
+    });
+  };
   var closeMenu = function () {
     document.body.classList.remove("menu-open");
     burger.setAttribute("aria-expanded", "false");
+    setInert("main, .footer, .skip", false);
   };
   burger.addEventListener("click", function () {
     /* hand the panel the burger's centre so it opens from the button
@@ -43,7 +50,16 @@
     nav.style.setProperty("--oy", (r.top + r.height / 2) + "px");
     var open = document.body.classList.toggle("menu-open");
     burger.setAttribute("aria-expanded", String(open));
+    setInert("main, .footer, .skip", open);
   });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.body.classList.contains("menu-open")) {
+      closeMenu();
+      burger.focus();
+    }
+  });
+  var wide = window.matchMedia("(min-width:1041px)");
+  if (wide.addEventListener) wide.addEventListener("change", closeMenu);
   nav.addEventListener("click", function (e) {
     if (e.target.tagName === "A") closeMenu();
   });
@@ -196,6 +212,7 @@
   var lbCount = $("lbCount");
   var lbCap = $("lbCap");
   var index = 0;
+  var BEHIND = ".skip, .header, main, .footer";
 
   var visible = function () {
     return tiles.filter(function (t) {
@@ -247,6 +264,11 @@
       lb.classList.add("is-open");
       document.body.classList.add("lb-open");
       document.body.style.overflow = "hidden";
+      setInert(BEHIND, true);
+      /* a frame later, once the viewer is visible enough to take focus */
+      window.setTimeout(function () {
+        if (lb.classList.contains("is-open")) $("lbClose").focus({ preventScroll: true });
+      }, 50);
       if (still) return;
       var t = between(rectOf(tile), lbImg.getBoundingClientRect());
       if (!t) return;
@@ -269,6 +291,8 @@
     lbImg.style.transform = "";
     lb.style.transitionDuration = "";
     flying = 0;
+    setInert(BEHIND, false);
+    if (origin) origin.focus({ preventScroll: true });
   };
 
   var close = function () {
