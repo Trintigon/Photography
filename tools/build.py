@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """Regenerate every generated page on the site.
 
-  data/gallery.json   ->  the strip inside index.html, and all of portfolio.html
-  data/biweekly.json  ->  all of biweekly.html
-  data/projects.json  ->  all of projects.html
-  data/pages.json     ->  about / education / tips / resume / ap-work
-                          (contact.html is generated too, from index.html's own
-                           contact markup)
+  data/gallery.json   ->  the hang inside index.html (the photographs page)
+  data/biweekly.json  ->  class.html, first section
+  data/projects.json  ->  class.html, second section
+  data/pages.json     ->  class.html (AP work) and about.html (bio, education,
+                          resume, tips), each only once it has a body
+  tools/partials/contact.html -> about.html, last section
 
 index.html is the one page kept by hand, and it is also the template: every
-other page lifts its head, brand mark, header, footer and lightbox straight out
-of it. Change the header once, rebuild, and the whole site follows.
+other page lifts its head, mark sprite, header, footer and lightbox straight
+out of it. Change the header once, rebuild, and the whole site follows.
+
+The old URLs (portfolio, biweekly, projects, contact, education, tips, resume,
+ap-work) are generated as redirects so links already handed out keep working.
 
     python3 tools/build.py          # rewrite everything
     python3 tools/build.py --check  # verify only, non-zero exit if stale
@@ -29,294 +32,27 @@ LOG_IMAGES = ROOT / "images" / "biweekly"
 SPAN = {"tile--full": 12, "tile--wide": 8, "tile--half": 6,
         "tile--tall": 4, "tile--sq": 4, "tile--sq6": 6}
 GROUP_ORDER = ["photojournalism", "travel", "landscapes", "portraits"]
+CLASS_PAGES = ["ap-work"]                         # written into class.html
+ABOUT_PAGES = ["about", "education", "resume", "tips"]   # written into about.html
+REDIRECTS = {
+    "portfolio": "index.html",
+    "biweekly": "class.html#biweekly",
+    "projects": "class.html#projects",
+    "ap-work": "class.html",
+    "contact": "about.html#contact",
+    "education": "about.html",
+    "tips": "about.html",
+    "resume": "about.html",
+}
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
 
 def esc(v):
-    return (v.replace("&", "&amp;").replace('"', "&quot;")
-             .replace("<", "&lt;").replace(">", "&gt;"))
+    return (str(v).replace("&", "&amp;").replace('"', "&quot;")
+            .replace("<", "&lt;").replace(">", "&gt;"))
 
-
-# ----------------------------------------------------------------- captions
-
-def caption(f, n):
-    """A wire-service cutline: a dateline, then one sentence of what is in the
-    frame. The dateline is 'PLACE — DATE' once both are filled in, and falls
-    back to the category while they are empty, so the line is never blank.
-    A frame with no cutline yet keeps the old category + number placeholder."""
-    c = f.get("caption", "").strip()
-    label = f["group"].title()
-    if not c:
-        return f'<span>{label}</span><b>No. {n:02d}</b>'
-    dateline = " — ".join(x for x in (f.get("place", "").strip(),
-                                      str(f.get("date", "")).strip()) if x)
-    return f'<span>{esc(dateline or label)}</span><p>{esc(c)}</p>'
-
-
-def song_attrs(f):
-    s = f.get("song") or {}
-    artist, track = s.get("artist", "").strip(), s.get("track", "").strip()
-    if not (artist and track):
-        return ""
-    a = f' data-artist="{esc(artist)}" data-track="{esc(track)}"'
-    if s.get("url", "").strip():
-        a += f' data-song-url="{esc(s["url"].strip())}"'
-    return a
-
-
-def figure(f, shape, mods, n, indent="      "):
-    cls = " ".join(["tile", shape] + list(mods) + ["reveal"])
-    d = f' data-d="{n % 3}"' if n % 3 else ""
-    cap = caption(f, n)
-    cap = f'\n{indent}  <figcaption>{cap}</figcaption>' if cap else ""
-    size = jpeg_size(ROOT / "images" / f'{f["id"]}.jpg')
-    if not size:
-        sys.exit(f"could not read the size of images/{f['id']}.jpg")
-    return (f'{indent}<figure class="{cls}"{d} tabindex="0"{song_attrs(f)}>\n'
-            f'{indent}  <img src="images/{f["id"]}.jpg" alt="{esc(f["alt"])}" width="{size[0]}" height="{size[1]}" loading="lazy">\n'
-            f'{indent}  <svg viewBox="0 0 91.93 100" class="mark tile__mark" aria-hidden="true"><use href="#mark"/></svg>'
-            f'{cap}\n'
-            f'{indent}</figure>')
-
-
-# ----------------------------------------------------------------- gallery
-
-def load_gallery():
-    data = json.loads(GALLERY.read_text())
-    frames, seen = data["frames"], set()
-    for f in frames:
-        if f["id"] in seen:
-            sys.exit(f"duplicate frame id: {f['id']}")
-        seen.add(f["id"])
-        if not (ROOT / "images" / f"{f['id']}.jpg").exists():
-            sys.exit(f"missing image: images/{f['id']}.jpg")
-        if f["group"] not in GROUP_ORDER:
-            sys.exit(f"{f['id']}: unknown category {f['group']!r}")
-    by_id = {f["id"]: f for f in frames}
-    for h in data.get("home", []):
-        if h["id"] not in by_id:
-            sys.exit(f"home strip references an unknown frame: {h['id']}")
-    return data, by_id
-
-
-def groups_block(data, by_id, which):
-    """The generated #groups container. On the portfolio page that is one grid
-    per category; on the home page it is the single unfiltered strip."""
-    if which == "home":
-        # The home strip is a row, not a mosaic: equal height, width from each
-        # file's real proportions so nothing is cropped, and it is the row the
-        # scroll-driven bend acts on.
-        figs = []
-        for i, h in enumerate(data.get("home", []), 1):
-            f = by_id[h["id"]]
-            size = jpeg_size(ROOT / "images" / f'{f["id"]}.jpg')
-            if not size:
-                sys.exit(f"could not read the size of images/{f['id']}.jpg")
-            ar = size[0] / size[1]
-            cap = caption(f, i)
-            cap = f'\n          <figcaption>{cap}</figcaption>' if cap else ""
-            figs.append(
-                f'        <figure class="tile genie__card" style="--ar:{ar:.4f}"'
-                f' tabindex="0">\n'
-                f'          <img src="images/{f["id"]}.jpg" alt="{esc(f["alt"])}"'
-                f' width="{size[0]}" height="{size[1]}" loading="lazy">\n'
-                f'          <svg viewBox="0 0 91.93 100" class="mark tile__mark" aria-hidden="true"><use href="#mark"/></svg>'
-                f'{cap}\n'
-                f'        </figure>')
-        inner = ('    <div class="genie" id="genie">\n'
-                 '      <div class="genie__row" id="genieRow">\n'
-                 + "\n\n".join(figs)
-                 + "\n      </div>\n    </div>")
-        return inner, [("home strip", len(figs), 0)]
-
-    blocks, tally, n = [], [], 0
-    for g in GROUP_ORDER:
-        rows = [f for f in data["frames"] if f["group"] == g]
-        if not rows:
-            continue
-        figs = []
-        for f in rows:
-            n += 1
-            figs.append(figure(f, f["shape"], f.get("mods", []), n))
-        blocks.append(f'    <div class="grid" data-group="{g}">\n'
-                      + "\n\n".join(figs) + "\n    </div>")
-        tally.append((g, len(rows), sum(SPAN[f["shape"]] for f in rows)))
-    return "\n\n".join(blocks), tally
-
-
-def swap_groups(page, inner):
-    body = '  <div class="groups" id="groups">\n' + inner + "\n  </div>"
-    new = re.sub(r'  <div class="groups" id="groups">\n.*?\n  </div>',
-                 lambda _: body, page, count=1, flags=re.S)
-    if new == page and body not in page:
-        sys.exit("could not find the groups container")
-    return new
-
-
-# ----------------------------------------------------------------- template
-
-def lift(page, pattern, what):
-    m = re.search(pattern, page, re.S)
-    if not m:
-        sys.exit(f"could not find the {what} in index.html")
-    return m.group(0)
-
-
-def relink(html, slug):
-    """Mark the tab for the page being generated."""
-    return html.replace(f'href="{slug}.html"', f'href="{slug}.html" aria-current="page"')
-
-
-def shell(index_html, slug, title, description, body):
-    head = lift(index_html,
-                r'<meta charset="utf-8">.*?<link rel="stylesheet" href="assets/site\.css">',
-                "head")
-    head = head.replace("<title>Eli — Photography</title>", f"<title>{esc(title)} — Eli</title>")
-    head = re.sub(r'<meta name="description" content="[^"]*">',
-                  f'<meta name="description" content="{esc(description)}">', head, count=1)
-    head = re.sub(r'<meta property="og:title" content="[^"]*">',
-                  f'<meta property="og:title" content="{esc(title)} — Eli">', head, count=1)
-    head = re.sub(r'<meta property="og:description" content="[^"]*">',
-                  f'<meta property="og:description" content="{esc(description)}">', head, count=1)
-
-    sprite = lift(index_html, r'<!-- Brand mark\..*?</svg>\n', "brand mark sprite")
-    header = relink(lift(index_html, r'<header class="header".*?</header>', "header"), slug)
-    footer = relink(lift(index_html, r'<footer class="footer">.*?</footer>', "footer"), slug)
-    lightbox = lift(index_html, r'<div class="lightbox".*?\n</div>', "lightbox")
-
-    return (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n{head}\n</head>\n<body>\n\n'
-            f'{sprite}\n<a class="skip" href="#main">Skip to content</a>\n\n{header}\n\n<main id="main" tabindex="-1">\n'
-            f'<!-- Generated by tools/build.py — do not edit by hand -->\n'
-            f'{body}\n</main>\n\n{footer}\n\n{lightbox}\n\n'
-            f'<script src="assets/site.js"></script>\n\n</body>\n</html>\n')
-
-
-def page_head(eyebrow, title, lede=""):
-    lede = f'\n    <p class="lede">{esc(lede)}</p>' if lede else ""
-    # no brand mark here: it already sits in the header, and repeating it
-    # under every page title is decoration standing in for hierarchy
-    return (f'<section class="page-head" id="top">\n'
-            f'  <div class="reveal">\n'
-            f'    <span class="eyebrow">{esc(eyebrow)}</span>\n'
-            f'    <h1 class="h-display">{esc(title)}</h1>{lede}\n'
-            f'  </div>\n'
-            f'</section>')
-
-
-# ----------------------------------------------------------------- portfolio
-
-def build_portfolio(index_html, data, by_id):
-    inner, tally = groups_block(data, by_id, "portfolio")
-    filters = "\n".join(
-        f'    <button data-filter="{g}">{g.title()}</button>'
-        for g, _, _ in tally)
-    body = (f'{page_head("Selected", "Portfolio")}\n\n'
-            f'<section class="section" id="work">\n'
-            f'  <div class="filters reveal" id="filters">\n'
-            f'    <button class="is-active" data-filter="all">All</button>\n'
-            f'{filters}\n'
-            f'  </div>\n\n'
-            f'  <div class="groups" id="groups">\n{inner}\n  </div>\n'
-            f'</section>')
-    return shell(index_html, "portfolio", "Portfolio",
-                 "Selected photographs — photojournalism, travel, landscapes and portraits.",
-                 body), tally
-
-
-# ----------------------------------------------------------------- contact
-
-def build_contact(index_html):
-    block = (ROOT / "tools" / "partials" / "contact.html").read_text().rstrip("\n")
-    body = f'{page_head("Contact", "Get in touch")}\n\n{block}'
-    return shell(index_html, "contact", "Contact",
-                 "Get in touch — Eli, photographer, Washington DC.", body)
-
-
-# --------------------------------------------------------------- projects
-
-def project_html(pr):
-    frames, ratios = [], []
-    for im in pr["images"]:
-        src = PROJ_IMAGES / im["file"]
-        if not src.exists():
-            sys.exit(f"missing image: images/projects/{im['file']}")
-        size = jpeg_size(src)
-        if not size:
-            sys.exit(f"could not read the size of images/projects/{im['file']}")
-        ar = size[0] / size[1]
-        ratios.append(ar)
-        cls = "tile project__frame" + (" project__frame--lead" if im.get("lead") else "")
-        frames.append(
-            f'      <figure class="{cls}" style="--ar:{ar:.4f}" tabindex="0">\n'
-            f'        <img src="images/projects/{im["file"]}" alt="{esc(im["alt"])}"'
-            f' width="{size[0]}" height="{size[1]}" loading="lazy">\n'
-            f'        <svg viewBox="0 0 91.93 100" class="mark tile__mark" aria-hidden="true"><use href="#mark"/></svg>\n'
-            f'      </figure>')
-    # a caption here is the title, the date and the medium — nothing else
-    detail = " · ".join(x for x in (pr.get("date", "").strip(), pr.get("medium", "").strip()) if x)
-    # a lone frame is capped by its own shape so a square does not fill the column
-    single = f' style="--ar:{ratios[0]:.4f}"' if len(ratios) == 1 else ""
-    return (f'    <article class="project reveal" id="{pr["id"]}">\n'
-            f'      <div class="project__meta">\n'
-            f'        <h2 class="project__title">{esc(pr["title"])}</h2>\n'
-            + (f'        <span class="project__detail">{esc(detail)}</span>\n' if detail else "")
-            + f'      </div>\n'
-            f'      <div class="project__frames" data-n="{len(pr["images"])}"{single}>\n'
-            + "\n\n".join(frames)
-            + f'\n      </div>\n'
-            f'    </article>')
-
-
-def build_projects(index_html):
-    projects = json.loads(PROJ_DATA.read_text())["projects"]
-    seen = set()
-    for pr in projects:
-        if pr["id"] in seen:
-            sys.exit(f"duplicate project id: {pr['id']}")
-        seen.add(pr["id"])
-    body = (f'{page_head("Class work", "Projects")}\n\n'
-            f'<section class="section">\n'
-            f'  <div class="projects" id="projects">\n'
-            + "\n\n".join(project_html(pr) for pr in projects)
-            + '\n  </div>\n</section>')
-    return shell(index_html, "projects", "Projects",
-                 "Class projects.", body), len(projects), sum(len(p["images"]) for p in projects)
-
-
-# ----------------------------------------------------------------- shells
-
-def build_pages(index_html):
-    """An unwritten page shows a plain placeholder. The prompt for whoever
-    writes it goes in an HTML comment, never in text a visitor reads."""
-    out = []
-    for p in json.loads(PAGES_DATA.read_text())["pages"]:
-        paras = [x for x in p.get("body", []) if x.strip()]
-        if paras:
-            inner = "\n".join(f'    <p class="lede">{esc(x)}</p>' for x in paras)
-        else:
-            hint = p.get("note", "").replace("--", "-").replace(">", "")
-            inner = (f'    <!-- To write: {hint} -->\n'
-                     f'    <p class="lede placeholder">'
-                     f'{esc(p.get("placeholder", "Coming soon."))}</p>')
-        link = p.get("link")
-        if link:
-            inner += (f'\n    <p class="prose__more">'
-                      f'<a class="link-line" href="{esc(link["href"])}">{esc(link["label"])}</a></p>')
-        body = (f'{page_head(p["eyebrow"], p["title"])}\n\n'
-                f'<section class="section">\n'
-                f'  <div class="prose reveal">\n{inner}\n  </div>\n'
-                f'</section>')
-        out.append((ROOT / f'{p["slug"]}.html',
-                    shell(index_html, p["slug"], p["title"],
-                          p.get("description", f'{p["title"]} — Eli, photographer, Washington DC.'),
-                          body),
-                    p["slug"], bool(paras)))
-    return out
-
-
-# ----------------------------------------------------------------- biweekly
 
 def jpeg_size(path):
     """Width and height straight out of the JPEG's SOF marker, so the img can
@@ -360,114 +96,348 @@ def longdate(iso):
     return f"{d} {MONTHS[mo - 1]} {y}"
 
 
-def entry_html(e, n, total):
-    stem = e["id"]
-    src = LOG_IMAGES / f"{stem}.jpg"
-    if not src.exists():
-        sys.exit(f"missing image: images/biweekly/{stem}.jpg")
-    size = jpeg_size(src)
+def size_of(path, rel):
+    size = jpeg_size(path)
     if not size:
-        sys.exit(f"could not read the size of images/biweekly/{stem}.jpg")
-    dim = f' width="{size[0]}" height="{size[1]}"'
-    ar = f' style="--ar:{size[0] / size[1]:.4f}"'
-    meta = [f'<span class="entry__no">No. {n:02d}</span>']
-    if e.get("prompt", "").strip():
-        meta.append(f'<span class="entry__prompt">{esc(e["prompt"].strip())}</span>')
-    if e.get("date", "").strip():
-        meta.append(f'<span class="entry__date">{esc(longdate(e["date"]))}</span>')
+        sys.exit(f"could not read the size of {rel}")
+    return size
 
-    # The class asks for two things under each frame: a title, and a short
-    # explanation in art language of how the choices carry the theme word.
-    # The exposure line is optional and sits under the statement.
+
+# ----------------------------------------------------------------- the hang
+
+def cutline(f):
+    """A wire-service cutline for the lightbox tag: a dateline (place and date,
+    else the group) and one sentence of what is in the frame."""
+    dateline = " — ".join(x for x in (f.get("place", "").strip(),
+                                      str(f.get("date", "")).strip()) if x)
+    c = f.get("caption", "").strip()
+    return dateline or f["group"], c
+
+
+def song_attrs(f):
+    s = f.get("song") or {}
+    artist, track = s.get("artist", "").strip(), s.get("track", "").strip()
+    if not (artist and track):
+        return ""
+    a = f' data-artist="{esc(artist)}" data-track="{esc(track)}"'
+    if s.get("url", "").strip():
+        a += f' data-song-url="{esc(s["url"].strip())}"'
+    return a
+
+
+def frame_html(f, n):
+    rel = f'images/{f["id"]}.jpg'
+    w, h = size_of(ROOT / rel, rel)
+    shape = f["shape"].replace("tile--", "")
+    mods = " ".join("frame--" + m.replace("tile--", "") for m in f.get("mods", []))
+    cls = f"frame frame--{shape}" + (f" {mods}" if mods else "")
+    line, sentence = cutline(f)
+    lazy = "" if n <= 3 else ' loading="lazy"'
+    return (f'      <figure class="{cls}" data-lb{song_attrs(f)}>\n'
+            f'        <button class="frame__open" type="button">'
+            f'<img src="{rel}" alt="{esc(f["alt"])}" width="{w}" height="{h}"{lazy}></button>\n'
+            f'        <figcaption><span class="frame__no">{n:02d}</span>'
+            f'<span class="sr" data-line>{esc(line)}</span>'
+            + (f'<span class="sr" data-cut>{esc(sentence)}</span>' if sentence else "")
+            + '</figcaption>\n'
+            f'      </figure>')
+
+
+def load_gallery():
+    data = json.loads(GALLERY.read_text())
+    seen = set()
+    for f in data["frames"]:
+        if f["id"] in seen:
+            sys.exit(f"duplicate frame id: {f['id']}")
+        seen.add(f["id"])
+        if not (ROOT / "images" / f"{f['id']}.jpg").exists():
+            sys.exit(f"missing image: images/{f['id']}.jpg")
+        if f["group"] not in GROUP_ORDER:
+            sys.exit(f"{f['id']}: unknown category {f['group']!r}")
+        if f["shape"] not in SPAN:
+            sys.exit(f"{f['id']}: unknown shape {f['shape']!r}")
+    return data
+
+
+def hang_block(data):
+    """The photographs page: an identity tag, the numbered group row, and one
+    hang per group in GROUP_ORDER. Frames are numbered straight through."""
+    groups, tally, n = [], [], 0
+    present = [g for g in GROUP_ORDER if any(f["group"] == g for f in data["frames"])]
+    for g in present:
+        rows = [f for f in data["frames"] if f["group"] == g]
+        figs = []
+        for f in rows:
+            n += 1
+            figs.append(frame_html(f, n))
+        groups.append(f'    <div class="hang" data-group="{g}">\n'
+                      + "\n".join(figs) + "\n    </div>")
+        tally.append((g, len(rows), sum(SPAN[f["shape"]] for f in rows)))
+    buttons = ['      <button type="button" data-filter="all" aria-pressed="true">'
+               '<span class="n">0</span>all</button>']
+    buttons += [f'      <button type="button" data-filter="{g}" aria-pressed="false">'
+                f'<span class="n">{i}</span>{g}</button>'
+                for i, g in enumerate(present, 1)]
+    block = ('<h1 class="sr">Photographs by Eli</h1>\n'
+             '<div class="lead">\n'
+             '  <p class="tag tag--id"><b>eli</b> <span>washington, dc</span></p>\n'
+             '  <div class="filters" id="filters" role="group" aria-label="Show">\n'
+             + "\n".join(buttons) + "\n"
+             '  </div>\n'
+             '</div>\n'
+             '<div class="groups" id="groups">\n'
+             + "\n".join(groups) + "\n</div>")
+    return block, tally
+
+
+def swap_hang(page, block):
+    new, k = re.subn(r"<!-- hang:start -->\n.*?<!-- hang:end -->",
+                     lambda _: f"<!-- hang:start -->\n{block}\n<!-- hang:end -->",
+                     page, count=1, flags=re.S)
+    if not k:
+        sys.exit("could not find the hang markers in index.html")
+    return new
+
+
+# ----------------------------------------------------------------- template
+
+def lift(page, pattern, what):
+    m = re.search(pattern, page, re.S)
+    if not m:
+        sys.exit(f"could not find the {what} in index.html")
+    return m.group(0)
+
+
+def relink(html, slug):
+    """Mark the tab for the page being generated (inside the site nav only)."""
+    def mark(m):
+        return m.group(0).replace(f'href="{slug}.html"', f'href="{slug}.html" aria-current="page"', 1)
+    return re.sub(r'<nav class="index".*?</nav>', mark, html, count=1, flags=re.S)
+
+
+def shell(index_html, slug, title, description, body):
+    head = lift(index_html, r'<meta charset="utf-8">.*?<link rel="stylesheet" href="assets/site\.css">', "head")
+    head = head.replace("<title>Eli — Photography</title>", f"<title>{esc(title)} — Eli</title>")
+    head = re.sub(r'<meta name="description" content="[^"]*">',
+                  f'<meta name="description" content="{esc(description)}">', head, count=1)
+    head = re.sub(r'<meta property="og:title" content="[^"]*">',
+                  f'<meta property="og:title" content="{esc(title)} — Eli">', head, count=1)
+    head = re.sub(r'<meta property="og:description" content="[^"]*">',
+                  f'<meta property="og:description" content="{esc(description)}">', head, count=1)
+    sprite = lift(index_html, r'<!-- Brand mark.*?</svg>\n', "mark sprite")
+    header = relink(lift(index_html, r'<header class="top">.*?</header>', "header"), slug)
+    footer = lift(index_html, r'<footer class="foot">.*?</footer>', "footer")
+    lightbox = lift(index_html, r'<div class="lightbox".*?\n</div>', "lightbox")
+    return (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n{head}\n</head>\n<body>\n\n'
+            f'{sprite}\n<a class="skip" href="#main">Skip to content</a>\n\n{header}\n\n'
+            f'<main id="main" tabindex="-1">\n<!-- Generated by tools/build.py — do not edit by hand -->\n'
+            f'{body}\n</main>\n\n{footer}\n\n{lightbox}\n\n'
+            f'<script src="assets/site.js"></script>\n\n</body>\n</html>\n')
+
+
+def redirect(target):
+    return (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            f'<title>Moved — Eli</title>\n'
+            f'<meta name="robots" content="noindex">\n'
+            f'<link rel="canonical" href="{target}">\n'
+            f'<meta http-equiv="refresh" content="0; url={target}">\n'
+            f'</head>\n<body>\n<p><a href="{target}">This page has moved.</a></p>\n'
+            f'</body>\n</html>\n')
+
+
+def pages_by_slug():
+    return {p["slug"]: p for p in json.loads(PAGES_DATA.read_text())["pages"]}
+
+
+def written(p):
+    return [x for x in p.get("body", []) if x.strip()]
+
+
+def unwritten_note(p):
+    hint = p.get("note", "").replace("--", "-").replace(">", "")
+    return f'<!-- To write ({p["slug"]}): {hint} -->'
+
+
+# ----------------------------------------------------------------- class
+
+def entry_html(e, n, total):
+    rel = f'images/biweekly/{e["id"]}.jpg'
+    src = ROOT / rel
+    if not src.exists():
+        sys.exit(f"missing image: {rel}")
+    w, h = size_of(src, rel)
     title = e.get("title", "").strip()
     statement = e.get("statement", "").strip()
     exif = e.get("exif", "").strip()
-    cap = ""
-    if title or statement or exif:
-        place = esc(e.get("place", "").strip())
-        cap = ("\n          <figcaption>"
-               + (f"<span>{place}</span>" if place else "")
-               + (f"<b>{esc(title)}</b>" if title else "")
-               + (f"<p>{esc(statement)}</p>" if statement else "")
-               + (f'<p class="entry__exif">{esc(exif)}</p>' if exif else "")
-               + "</figcaption>")
-
-    # the newest frame is the one above the fold, so it is the one not deferred
+    prompt = e.get("prompt", "").strip()
+    date = longdate(e.get("date", "")) if e.get("date", "").strip() else ""
+    place = e.get("place", "").strip()
     lazy = "" if n == total else ' loading="lazy"'
-    return (f'      <article class="entry reveal"{ar}>\n'
-            f'        <div class="entry__meta">{"".join(meta)}</div>\n'
-            f'        <figure class="tile entry__frame" tabindex="0">\n'
-            f'          <span class="entry__shot">\n'
-            f'            <img src="images/biweekly/{stem}.jpg" alt="{esc(e.get("alt", ""))}"'
-            f'{dim}{lazy}>\n'
-            f'            <svg viewBox="0 0 91.93 100" class="mark tile__mark" aria-hidden="true"><use href="#mark"/></svg>\n'
-            f'          </span>{cap}\n'
-            f'        </figure>\n'
-            f'      </article>')
+    line = " — ".join(x for x in (place, date) if x)
+    card = []
+    if title:
+        card.append(f'<h3 class="card__title">{esc(title)}</h3>')
+    if statement:
+        card.append(f'<p class="card__text">{esc(statement)}</p>')
+    # number and theme word sit under the writing, never as a label above it
+    # each item keeps its separator on its own end, so a wrapped line never opens on "·"
+    items = [x for x in [prompt.lower(), line] + [p.strip() for p in exif.split("·")] if x]
+    meta = " ".join(f'<span>{esc(x)}{" ·" if i < len(items) - 1 else ""}</span>'
+                    for i, x in enumerate(items))
+    card.append(f'<p class="card__meta"><span class="n">{n:02d}</span>{meta}</p>')
+    label = f"No. {n:02d}" + (f", {prompt}" if prompt else "")
+    return (f'    <article class="entry" aria-label="{esc(label)}">\n'
+            f'      <figure class="entry__frame" data-lb style="--ar:{w / h:.4f}">\n'
+            f'        <button class="frame__open" type="button">'
+            f'<img src="{rel}" alt="{esc(e.get("alt", ""))}" width="{w}" height="{h}"{lazy}></button>\n'
+            f'        <figcaption class="sr"><span data-line>{esc(label.lower())}</span>'
+            + (f'<span data-cut>{esc(title)}</span>' if title else "")
+            + '</figcaption>\n'
+            f'      </figure>\n'
+            f'      <div class="tag card">\n        ' + "\n        ".join(card) + '\n      </div>\n'
+            f'    </article>')
 
 
-def build_biweekly(index_html):
+def project_html(pr, n):
+    frames = []
+    for im in pr["images"]:
+        rel = f'images/projects/{im["file"]}'
+        if not (ROOT / rel).exists():
+            sys.exit(f"missing image: {rel}")
+        w, h = size_of(ROOT / rel, rel)
+        lead = " project__frame--lead" if im.get("lead") else ""
+        frames.append(
+            f'        <figure class="project__frame{lead}" data-lb style="--ar:{w / h:.4f}">\n'
+            f'          <button class="frame__open" type="button">'
+            f'<img src="{rel}" alt="{esc(im["alt"])}" width="{w}" height="{h}" loading="lazy"></button>\n'
+            f'          <figcaption class="sr"><span data-line>{esc(pr["title"].lower())}</span></figcaption>\n'
+            f'        </figure>')
+    detail = " · ".join(x for x in (pr.get("date", "").strip(), pr.get("medium", "").strip()) if x)
+    return (f'    <article class="project" id="{pr["id"]}" data-n="{len(frames)}">\n'
+            f'      <div class="project__frames">\n' + "\n".join(frames) + '\n      </div>\n'
+            f'      <p class="tag project__tag"><span class="n">{n:02d}</span>'
+            f'<b>{esc(pr["title"])}</b>'
+            + (f'<span>{esc(detail.lower())}</span>' if detail else "")
+            + '</p>\n'
+            f'    </article>')
+
+
+def build_class(index_html, pages):
     entries, seen = json.loads(LOG_DATA.read_text())["entries"], set()
     for e in entries:
         if e["id"] in seen:
             sys.exit(f"duplicate biweekly id: {e['id']}")
         seen.add(e["id"])
-
     total = len(entries)
-    # newest first on the page, but numbered in the order they were posted
-    body = "\n\n".join(entry_html(e, total - i, total)
-                       for i, e in enumerate(reversed(entries)))
+    log = "\n".join(entry_html(e, total - i, total) for i, e in enumerate(reversed(entries)))
     if not entries:
-        body = '      <p class="log__empty">Nothing posted yet.</p>'
+        log = '    <p class="empty">nothing posted yet.</p>'
 
-    page = (f'{page_head("Photography class", "Biweekly", "One new frame every other week.")}\n\n'
-            f'<section class="section section--log">\n'
-            f'  <div class="log" id="log">\n{body}\n  </div>\n'
-            f'</section>')
-    return shell(index_html, "biweekly", "Biweekly",
-                 "Biweekly — a new photograph every other week.", page), total
+    projects = json.loads(PROJ_DATA.read_text())["projects"]
+    seen = set()
+    for pr in projects:
+        if pr["id"] in seen:
+            sys.exit(f"duplicate project id: {pr['id']}")
+        seen.add(pr["id"])
+    proj = "\n".join(project_html(pr, i) for i, pr in enumerate(projects, 1))
+
+    extra, notes = [], []
+    for slug in CLASS_PAGES:
+        p = pages.get(slug)
+        if not p:
+            continue
+        if written(p):
+            paras = "\n".join(f"    <p>{esc(x)}</p>" for x in written(p))
+            extra.append(f'<section class="part" id="{slug}">\n'
+                         f'  <h2 class="part__head"><span class="n">3</span>{esc(p["nav"].lower())}</h2>\n'
+                         f'  <div class="prose">\n{paras}\n  </div>\n</section>')
+        else:
+            notes.append(unwritten_note(p))
+
+    body = ('<h1 class="sr">Class work — AP Photography</h1>\n'
+            '<nav class="lead lead--class" aria-label="On this page">\n'
+            '  <p class="tag tag--id"><b>class</b> <span>ap photography</span></p>\n'
+            '  <p class="jump"><a href="#biweekly"><span class="n">1</span>biweekly'
+            '<span class="jump__note">one frame every other week, newest first</span></a>'
+            '<a href="#projects"><span class="n">2</span>projects</a>'
+            + ("".join(f'<a href="#{s}"><span class="n">3</span>{esc(pages[s]["nav"].lower())}</a>'
+                       for s in CLASS_PAGES if s in pages and written(pages[s])))
+            + '</p>\n'
+            '</nav>\n'
+            '<section class="part" id="biweekly">\n'
+            '  <h2 class="sr">Biweekly</h2>\n'
+            f'{log}\n'
+            '</section>\n'
+            '<section class="part" id="projects">\n'
+            '  <h2 class="part__head"><span class="n">2</span>projects</h2>\n'
+            '  <div class="projects">\n'
+            f'{proj}\n'
+            '  </div>\n'
+            '</section>'
+            + ("\n" + "\n".join(extra) if extra else "")
+            + ("\n" + "\n".join(notes) if notes else ""))
+    return shell(index_html, "class", "Class",
+                 "Eli's AP Photography class work: the biweekly frames and the class projects.",
+                 body), total, len(projects)
+
+
+# ----------------------------------------------------------------- about
+
+def build_about(index_html, pages):
+    parts, notes = [], []
+    for slug in ABOUT_PAGES:
+        p = pages.get(slug)
+        if not p:
+            continue
+        if written(p):
+            paras = "\n".join(f"    <p>{esc(x)}</p>" for x in written(p))
+            parts.append(f'<section class="part" id="{slug}">\n'
+                         f'  <h2 class="part__head">{esc(p["nav"].lower())}</h2>\n'
+                         f'  <div class="prose">\n{paras}\n  </div>\n</section>')
+        else:
+            notes.append(unwritten_note(p))
+    contact = (ROOT / "tools" / "partials" / "contact.html").read_text().rstrip("\n")
+    body = ('<h1 class="sr">About Eli</h1>\n'
+            + ("\n".join(parts) + "\n" if parts else "")
+            + ("\n".join(notes) + "\n" if notes else "")
+            + contact)
+    return shell(index_html, "about", "About",
+                 "Eli, photographer, Washington, DC. Get in touch.", body)
 
 
 # ----------------------------------------------------------------- driver
 
 def build():
-    data, by_id = load_gallery()
-    inner, home_tally = groups_block(data, by_id, "home")
-    index_html = swap_groups(PAGE.read_text(), inner)
-
-    files = [(PAGE, index_html)]
-    portfolio, tally = build_portfolio(index_html, data, by_id)
-    files.append((ROOT / "portfolio.html", portfolio))
-    files.append((ROOT / "contact.html", build_contact(index_html)))
-    projects, n_proj, n_proj_img = build_projects(index_html)
-    files.append((ROOT / "projects.html", projects))
-    log, log_n = build_biweekly(index_html)
-    files.append((ROOT / "biweekly.html", log))
-    shells = build_pages(index_html)
-    files += [(path, text) for path, text, _, _ in shells]
-    return files, tally, home_tally, log_n, shells, (n_proj, n_proj_img)
+    data = load_gallery()
+    block, tally = hang_block(data)
+    # index.html is both template and output: drop the mark its last build left
+    template = PAGE.read_text().replace(' aria-current="page"', "")
+    index_html = swap_hang(template, block)
+    index_out = relink(index_html, "index")
+    pages = pages_by_slug()
+    files = [(PAGE, index_out)]
+    cls, log_n, proj_n = build_class(index_html, pages)
+    files.append((ROOT / "class.html", cls))
+    files.append((ROOT / "about.html", build_about(index_html, pages)))
+    for slug, target in REDIRECTS.items():
+        files.append((ROOT / f"{slug}.html", redirect(target)))
+    unwritten = [s for s in CLASS_PAGES + ABOUT_PAGES if s in pages and not written(pages[s])]
+    return files, tally, log_n, proj_n, unwritten
 
 
 if __name__ == "__main__":
-    files, tally, home_tally, log_n, shells, proj = build()
-    check = "--check" in sys.argv
-
-    if check:
-        stale = [p.name for p, text in files
-                 if not p.exists() or p.read_text() != text]
+    files, tally, log_n, proj_n, unwritten = build()
+    if "--check" in sys.argv:
+        stale = [p.name for p, text in files if not p.exists() or p.read_text() != text]
         if stale:
             sys.exit(f"stale: {', '.join(stale)} — run tools/build.py")
         print("every generated page matches its data")
     else:
         for path, text in files:
             path.write_text(text)
-
-    for g, count, cols in tally + home_tally:
-        print(f"  {g:<16}{count:>2} frames {cols:>4} cols"
-              + ("" if cols % 12 == 0 else f"   (ragged tail {cols % 12})"))
-    print(f"  {sum(c for _, c, _ in tally)} frames in the portfolio")
-    print(f"  biweekly {log_n} {'entry' if log_n == 1 else 'entries'}")
-    print(f"  projects {proj[0]} projects, {proj[1]} images")
-    written = ", ".join(s for _, _, s, done in shells if not done)
-    if written:
-        print(f"  still to write: {written}")
+    for g, count, cols in tally:
+        print(f"  {g:<16}{count:>2} frames {cols:>4} cols")
+    print(f"  {sum(c for _, c, _ in tally)} frames on the photographs page")
+    print(f"  class: {log_n} biweekly, {proj_n} projects")
+    if unwritten:
+        print(f"  still to write: {', '.join(unwritten)}")

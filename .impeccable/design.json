@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T22:23:00+00:00",
+  "title": "Design System: Eli — Photography",
+  "extensions": {
+    "colorMeta": {
+      "wash": {
+        "role": "neutral",
+        "displayName": "Whitewash",
+        "canonical": "#eeede9",
+        "tonalRamp": [
+          "#222220",
+          "#363533",
+          "#4d4c49",
+          "#666562",
+          "#85847f",
+          "#a7a6a1",
+          "#cac9c4",
+          "#eeede9"
+        ]
+      },
+      "cotton": {
+        "role": "neutral",
+        "displayName": "Cotton",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#222220",
+          "#3a3a38",
+          "#555452",
+          "#73726f",
+          "#959491",
+          "#b9b8b5",
+          "#dddcd9",
+          "#ffffff"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#151515",
+        "tonalRamp": [
+          "#151515",
+          "#2a2a2a",
+          "#444444",
+          "#606060",
+          "#7e7e7e",
+          "#a0a0a0",
+          "#c6c6c6",
+          "#ededed"
+        ]
+      },
+      "grey": {
+        "role": "neutral",
+        "displayName": "Grey",
+        "canonical": "#666562",
+        "tonalRamp": [
+          "#222220",
+          "#363533",
+          "#4d4c49",
+          "#666562",
+          "#85847f",
+          "#a7a6a1",
+          "#cac9c4",
+          "#eeede9"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d9d7d1",
+        "tonalRamp": [
+          "#252421",
+          "#3b3a36",
+          "#54524d",
+          "#6f6d67",
+          "#8e8c85",
+          "#b0aea7",
+          "#d9d7d1",
+          "#f1f0ec"
+        ]
+      },
+      "stitch": {
+        "role": "neutral",
+        "displayName": "Stitch",
+        "canonical": "#bcbbb8",
+        "tonalRamp": [
+          "#222220",
+          "#363533",
+          "#4d4c49",
+          "#666562",
+          "#85847f",
+          "#a7a6a1",
+          "#cac9c4",
+          "#eeede9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body",
+        "purpose": "Navigation, filters, statements, prose."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Numbered or ruled section heads; same size as body, weight 500."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Eli's Biweekly titles; the largest type on the site."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Project tags, lightbox tag, field labels."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Exposure and date lines, form notes, footer."
+      },
+      "frame-number": {
+        "displayName": "Frame Number",
+        "purpose": "Two-digit number tag hanging off each frame."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tag",
+        "value": "0 1px 0 rgba(21,21,21,.06), 0 6px 14px -10px rgba(21,21,21,.18)",
+        "purpose": "Every cotton tag."
+      },
+      {
+        "name": "frame-number",
+        "value": "0 1px 0 rgba(21,21,21,.06), 0 4px 10px -8px rgba(21,21,21,.25)",
+        "purpose": "The small number tag under each frame."
+      },
+      {
+        "name": "lifted-photograph",
+        "value": "0 30px 60px -40px rgba(21,21,21,.45)",
+        "purpose": "The lightbox photograph only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2, .7, .2, 1)",
+        "purpose": "All drawn and arriving motion."
+      },
+      {
+        "name": "ring-draw",
+        "value": "opacity .25s, transform .35s (scale .6 to 1, rotate -7deg)",
+        "purpose": "Pen ring drawing on around the current number."
+      },
+      {
+        "name": "lift",
+        "value": ".45s, translateY(10px) and opacity 0 to rest",
+        "purpose": "Lightbox opening."
+      },
+      {
+        "name": "settle",
+        "value": ".5s, opacity 0 to 1",
+        "purpose": "A hang appearing after a filter change."
+      },
+      {
+        "name": "reduced",
+        "value": "prefers-reduced-motion: reduce disables all transitions and animations",
+        "purpose": "Accessibility."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "small",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Cotton Tag",
+      "kind": "custom",
+      "refersTo": "tag",
+      "description": "Blank cotton label held by four corner tack stitches; carries every non-photographic word.",
+      "html": "<p class=\"ds-tag ds-tag--id\"><b>eli</b> <span>washington, dc</span></p>",
+      "css": ":host{--wash:#eeede9;--cotton:#ffffff;--ink:#151515;--grey:#666562;--line:#d9d7d1;--stitch:#bcbbb8;--ease:cubic-bezier(.2,.7,.2,1);} .ds-tag{position:relative;background-color:var(--cotton);color:var(--ink);font:400 0.9375rem/1.55 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\");background-size:3px 10px;background-repeat:no-repeat;background-position:6px 6px,right 6px top 6px,left 6px bottom 6px,right 6px bottom 6px;box-shadow:0 1px 0 rgba(21,21,21,.06),0 6px 14px -10px rgba(21,21,21,.18);padding:1rem 1.25rem;} .ds-tag--id{display:inline-flex;gap:.9rem;align-items:baseline;padding:.85rem 1.4rem;transform:rotate(-1.2deg);margin:0;} .ds-tag--id b{font-weight:500;} .ds-tag--id span{color:var(--grey);}"
+    },
+    {
+      "name": "Numbered Line with Pen Ring",
+      "kind": "nav",
+      "refersTo": "index-link",
+      "description": "Site navigation: numbered lowercase links; the current number is ringed in pen.",
+      "html": "<nav class=\"ds-index\"><a href=\"#\" aria-current=\"page\"><span class=\"ds-n\">1</span>photographs</a><a href=\"#\"><span class=\"ds-n\">2</span>class</a><a href=\"#\"><span class=\"ds-n\">3</span>about</a></nav>",
+      "css": ":host{--wash:#eeede9;--cotton:#ffffff;--ink:#151515;--grey:#666562;--line:#d9d7d1;--stitch:#bcbbb8;--ease:cubic-bezier(.2,.7,.2,1);} .ds-n{display:inline-grid;place-items:center;min-width:1.9em;height:1.45em;margin-right:.35em;color:var(--grey);position:relative;} .ds-n::before{content:'';position:absolute;inset:-.3em -.3em -.25em -.35em;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 28' preserveAspectRatio='none'%3E%3Cpath d='M31.5 5.2C25.6 1.9 11.8 2.3 6 8.2 1.4 12.9 4.6 22.4 17.6 24.6 30.2 26.6 41.4 21.6 40.7 13.6 40.1 6.9 29.8 2.4 15.2 4.1' fill='none' stroke='%23151515' stroke-width='1.15' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\") center/100% 100% no-repeat;transform:rotate(-7deg) scale(.6);opacity:0;transition:opacity .25s var(--ease),transform .35s var(--ease);} [aria-current='page'] .ds-n,[aria-pressed='true'] .ds-n,.ds-n.ds-on{color:var(--ink);} [aria-current='page'] .ds-n::before,[aria-pressed='true'] .ds-n::before,.ds-n.ds-on::before{opacity:1;transform:rotate(-7deg) scale(1);} .ds-index{display:flex;gap:1.75rem;background:var(--wash);padding:.9rem 1.5rem;font:400 0.9375rem/1.55 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;} .ds-index a{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--ink);text-decoration:none;} .ds-index a:hover .ds-n{color:var(--ink);} .ds-index a:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px;}"
+    },
+    {
+      "name": "Group Filter",
+      "kind": "chip",
+      "refersTo": "index-link",
+      "description": "Bare numbered buttons that filter the hang; aria-pressed draws the ring.",
+      "html": "<div class=\"ds-filters\" role=\"group\"><button type=\"button\" aria-pressed=\"true\"><span class=\"ds-n\">0</span>all</button><button type=\"button\" aria-pressed=\"false\"><span class=\"ds-n\">1</span>photojournalism</button><button type=\"button\" aria-pressed=\"false\"><span class=\"ds-n\">2</span>travel</button></div>",
+      "css": ":host{--wash:#eeede9;--cotton:#ffffff;--ink:#151515;--grey:#666562;--line:#d9d7d1;--stitch:#bcbbb8;--ease:cubic-bezier(.2,.7,.2,1);} .ds-n{display:inline-grid;place-items:center;min-width:1.9em;height:1.45em;margin-right:.35em;color:var(--grey);position:relative;} .ds-n::before{content:'';position:absolute;inset:-.3em -.3em -.25em -.35em;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 28' preserveAspectRatio='none'%3E%3Cpath d='M31.5 5.2C25.6 1.9 11.8 2.3 6 8.2 1.4 12.9 4.6 22.4 17.6 24.6 30.2 26.6 41.4 21.6 40.7 13.6 40.1 6.9 29.8 2.4 15.2 4.1' fill='none' stroke='%23151515' stroke-width='1.15' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\") center/100% 100% no-repeat;transform:rotate(-7deg) scale(.6);opacity:0;transition:opacity .25s var(--ease),transform .35s var(--ease);} [aria-current='page'] .ds-n,[aria-pressed='true'] .ds-n,.ds-n.ds-on{color:var(--ink);} [aria-current='page'] .ds-n::before,[aria-pressed='true'] .ds-n::before,.ds-n.ds-on::before{opacity:1;transform:rotate(-7deg) scale(1);} .ds-filters{display:flex;flex-wrap:wrap;gap:.1rem 1.1rem;background:var(--wash);padding:1rem;} .ds-filters button{appearance:none;background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;min-height:2.75rem;color:var(--ink);font:400 0.9375rem/1.55 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;} .ds-filters button:hover .ds-n{color:var(--ink);} .ds-filters button:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px;}"
+    },
+    {
+      "name": "Frame with Number Tag",
+      "kind": "card",
+      "refersTo": "frame-number",
+      "description": "A photograph hung on the wash, opening the lightbox, with a two-stitch number tag hanging off its lower left.",
+      "html": "<figure class=\"ds-frame\"><button class=\"ds-open\" type=\"button\" aria-label=\"Open frame 01\"><span class=\"ds-img\"></span></button><span class=\"ds-no\">01</span></figure>",
+      "css": ":host{--wash:#eeede9;--cotton:#ffffff;--ink:#151515;--grey:#666562;--line:#d9d7d1;--stitch:#bcbbb8;--ease:cubic-bezier(.2,.7,.2,1);}  .ds-frame{position:relative;margin:0;width:18rem;padding-bottom:1.5rem;} .ds-open{display:block;width:100%;padding:0;border:0;background:var(--line);cursor:zoom-in;} .ds-img{display:block;aspect-ratio:3/2;background:linear-gradient(160deg,#7d8a8f,#3b3f3c);transition:opacity .3s ease;} .ds-open:hover .ds-img{opacity:.9;} .ds-open:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px;} .ds-no{position:absolute;left:.9rem;bottom:.55rem;padding:.2rem .75rem;font:400 .75rem/1.55 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--grey);background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\") left 3px center/3px 10px no-repeat,url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\") right 3px center/3px 10px no-repeat,var(--cotton);box-shadow:0 1px 0 rgba(21,21,21,.06),0 4px 10px -8px rgba(21,21,21,.25);}"
+    },
+    {
+      "name": "Biweekly Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A tag holding Eli's title, statement and a ringed-number exposure line.",
+      "html": "<div class=\"ds-tag ds-card\"><h3 class=\"ds-title\">Title as Eli wrote it</h3><p class=\"ds-text\">Statement as Eli wrote it.</p><p class=\"ds-meta\"><span class=\"ds-n ds-on\">04</span>golden hour · Nikon D7100 · 1/500 · f/4.5 · ISO 400</p></div>",
+      "css": ":host{--wash:#eeede9;--cotton:#ffffff;--ink:#151515;--grey:#666562;--line:#d9d7d1;--stitch:#bcbbb8;--ease:cubic-bezier(.2,.7,.2,1);} .ds-tag{position:relative;background-color:var(--cotton);color:var(--ink);font:400 0.9375rem/1.55 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\");background-size:3px 10px;background-repeat:no-repeat;background-position:6px 6px,right 6px top 6px,left 6px bottom 6px,right 6px bottom 6px;box-shadow:0 1px 0 rgba(21,21,21,.06),0 6px 14px -10px rgba(21,21,21,.18);padding:1rem 1.25rem;}.ds-n{display:inline-grid;place-items:center;min-width:1.9em;height:1.45em;margin-right:.35em;color:var(--grey);position:relative;} .ds-n::before{content:'';position:absolute;inset:-.3em -.3em -.25em -.35em;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 28' preserveAspectRatio='none'%3E%3Cpath d='M31.5 5.2C25.6 1.9 11.8 2.3 6 8.2 1.4 12.9 4.6 22.4 17.6 24.6 30.2 26.6 41.4 21.6 40.7 13.6 40.1 6.9 29.8 2.4 15.2 4.1' fill='none' stroke='%23151515' stroke-width='1.15' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\") center/100% 100% no-repeat;transform:rotate(-7deg) scale(.6);opacity:0;transition:opacity .25s var(--ease),transform .35s var(--ease);} [aria-current='page'] .ds-n,[aria-pressed='true'] .ds-n,.ds-n.ds-on{color:var(--ink);} [aria-current='page'] .ds-n::before,[aria-pressed='true'] .ds-n::before,.ds-n.ds-on::before{opacity:1;transform:rotate(-7deg) scale(1);} .ds-card{max-width:30rem;padding:1.5rem 1.6rem 1.4rem;} .ds-title{margin:0 0 .75rem;font-size:1.35rem;line-height:1.2;letter-spacing:-.01em;font-weight:500;text-wrap:balance;} .ds-text{margin:0;color:#2c2c2a;text-wrap:pretty;} .ds-meta{margin:1rem 0 0;font-size:.8125rem;color:var(--grey);} .ds-meta .ds-n{color:var(--ink);margin:0 .6em 0 0;}"
+    },
+    {
+      "name": "Care Label",
+      "kind": "custom",
+      "refersTo": "tag",
+      "description": "Contact details as a definition list on a slightly askew tag.",
+      "html": "<dl class=\"ds-tag ds-care\"><div><dt>instagram</dt><dd><a href=\"#\">@eli.lang3</a></dd></div><div><dt>based in</dt><dd>washington, dc</dd></div></dl>",
+      "css": ":host{--wash:#eeede9;--cotton:#ffffff;--ink:#151515;--grey:#666562;--line:#d9d7d1;--stitch:#bcbbb8;--ease:cubic-bezier(.2,.7,.2,1);} .ds-tag{position:relative;background-color:var(--cotton);color:var(--ink);font:400 0.9375rem/1.55 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='10'%3E%3Cpath d='M1.5 1.6V8.4' stroke='%23bcbbb8' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='1.5' cy='0.9' r='.6' fill='%23a7a6a2'/%3E%3Ccircle cx='1.5' cy='9.1' r='.6' fill='%23a7a6a2'/%3E%3C/svg%3E\");background-size:3px 10px;background-repeat:no-repeat;background-position:6px 6px,right 6px top 6px,left 6px bottom 6px,right 6px bottom 6px;box-shadow:0 1px 0 rgba(21,21,21,.06),0 6px 14px -10px rgba(21,21,21,.18);padding:1rem 1.25rem;} .ds-care{padding:1.4rem 1.6rem;transform:rotate(-1deg);max-width:20rem;margin:1rem;} .ds-care div{display:grid;grid-template-columns:6.5rem 1fr;gap:.5rem;padding:.45rem 0;} .ds-care div+div{border-top:1px solid var(--wash);} .ds-care dt{color:var(--grey);} .ds-care dd{margin:0;} .ds-care a{color:inherit;text-decoration:none;} .ds-care a:hover{text-decoration:underline;text-underline-offset:.22em;} .ds-care a:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px;}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Grey label over a boxless input with a single bottom rule that inks on focus.",
+      "html": "<label class=\"ds-field\"><span>your email</span><input type=\"email\"></label>",
+      "css": ":host{--wash:#eeede9;--cotton:#ffffff;--ink:#151515;--grey:#666562;--line:#d9d7d1;--stitch:#bcbbb8;--ease:cubic-bezier(.2,.7,.2,1);}  .ds-field{display:grid;gap:.35rem;background:var(--wash);padding:1rem;font:400 0.9375rem/1.55 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;} .ds-field span{color:var(--grey);font-size:.875rem;} .ds-field input{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--grey);padding:.45rem 0;border-radius:0;} .ds-field input:focus{outline:none;border-bottom-color:var(--ink);box-shadow:0 1px 0 var(--ink);}"
+    },
+    {
+      "name": "Send Button",
+      "kind": "button",
+      "refersTo": "send-button",
+      "description": "The one solid control: an ink block with wash text, square corners.",
+      "html": "<button class=\"ds-send\" type=\"submit\">send</button>",
+      "css": ":host{--wash:#eeede9;--cotton:#ffffff;--ink:#151515;--grey:#666562;--line:#d9d7d1;--stitch:#bcbbb8;--ease:cubic-bezier(.2,.7,.2,1);}  .ds-send{appearance:none;cursor:pointer;background:var(--ink);color:var(--wash);border:0;border-radius:0;padding:.75rem 1.6rem;min-height:2.75rem;font:400 0.9375rem/1.55 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;} .ds-send:hover{background:#000;} .ds-send:active{transform:translateY(1px);} .ds-send:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Plain White Atelier",
+    "overview": "The photographs hang on a whitewashed wall, and everything that is not a photograph is reduced to a blank cotton tag. A tag is a plain white rectangle held to the wall by four small tack stitches, one in each corner. It carries a number and a few lowercase words, and nothing else. There is no hero, no headline and no display type. The visitor arrives and is already looking at frames.\n\nThe world has a single active mark: a thin hand-drawn pen oval ringed around a number, like a number circled on a label. It marks the page you are on, the group you are viewing, and on a tag, that tag's own number. Colour belongs to the photographs alone. The palette is ground, cotton, ink, one grey, a hairline and the stitch. No accent hue appears anywhere, including links, focus and buttons.\n\nThis world rejects the dark gallery template it replaced: no dark ground, no tracked monospace eyebrows, no oversized page titles, no accent colour.",
+    "keyCharacteristics": [
+      "Cool whitewash ground with pure white cotton tags. Never cream, never dark.",
+      "One grotesk (Hanken Grotesk) used small, lowercase and with tabular numbers.",
+      "Numbered lines (`1 photographs 2 class 3 about`) do the work of navigation, filters and section heads.",
+      "A pen ring marks the current number. It is the only mark that signals state.",
+      "An asymmetric 12-column hang at the photographs' real proportions, with wide whitewash between frames."
+    ],
+    "rules": [
+      {
+        "name": "The Photographs Are the Colour Rule",
+        "body": "No hue enters the interface. A link, a focus ring, a hover or a button that adds colour breaks the world.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cotton Is for Tags Rule",
+        "body": "Pure white appears only as a stitched tag on the wash. A white panel without stitches, or a white page ground, is not part of this system.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Display Type Rule",
+        "body": "No text on any page is larger than the card title (1.35rem). A page announces itself with a ringed number, not a headline.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Cotton Lifts Rule",
+        "body": "Shadows belong to tags and to the photograph in the lightbox. Navigation, buttons, fields and frames on the wall stay flat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put every non-photographic word on whitewash (#eeede9) or on a stitched cotton tag (#ffffff).",
+      "**Do** mark the current page, filter or tag number with the pen ring, and turn that numeral ink (#151515).",
+      "**Do** number navigation, filters and section heads (`1 photographs`, `0 all`, `2 projects`), set in lowercase in Hanken Grotesk.",
+      "**Do** hang frames at their real proportions on the 12-column grid, varying the spans and offsets.",
+      "**Do** keep every interactive target at least 2.75rem tall.",
+      "**Do** use grey (#666562) for secondary text and hairline (#d9d7d1) for rules."
+    ],
+    "donts": [
+      "**Don't** add an accent colour to links, buttons, focus or hover. The photographs are the only colour.",
+      "**Don't** use a dark ground, a second typeface, a monospace face or display-size type (nothing above 1.35rem).",
+      "**Don't** put a tracked uppercase eyebrow or kicker above a section. A numbered line or a hairline rule does that job.",
+      "**Don't** set white panels without stitches, round any corner, or cast shadows from anything other than tags and the lightbox photograph.",
+      "**Don't** put a headline, intro or hero between the top line and the first frame."
+    ]
+  }
+}

@@ -52,7 +52,7 @@ for the short strip on the home page. One entry per photograph:
 
 **The shape has to match the file's real aspect ratio** or the frame gets
 cropped. `tile--bleed` runs a frame past the page gutter; `tile--drop` knocks
-one out of line. Both are deliberate breaks — used sparingly, and ignored on
+one out of line. `tile--right` pushes a full or wide frame to the right edge, and `tile--inset-l` / `tile--inset-r` pull a pair of halves in from both sides. All are deliberate breaks — used sparingly, and ignored on
 mobile.
 
 Categories render in the order set by `GROUP_ORDER` in `build.py`, and within a
