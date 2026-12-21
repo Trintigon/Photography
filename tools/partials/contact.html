@@ -1,29 +1,24 @@
-<section class="section" id="contact">
+<section class="part" id="contact">
+  <h2 class="part__head">contact</h2>
   <div class="contact">
-    <div class="reveal">
-      <dl style="margin:0">
-        <div class="detail"><dt>Email</dt><dd><a href="mailto:trintigon@gmail.com">trintigon@gmail.com</a></dd></div>
-        <div class="detail"><dt>Based</dt><dd>Washington, DC</dd></div>
-        <div class="detail"><dt>Instagram</dt><dd><a href="https://instagram.com/eli.lang3" target="_blank" rel="noopener">@eli.lang3</a></dd></div>
-        <div class="detail"><dt>Booking</dt><dd>Open</dd></div>
-      </dl>
-    </div>
+    <dl class="tag care">
+      <div><dt>email</dt><dd><a href="mailto:trintigon@gmail.com">trintigon@gmail.com</a></dd></div>
+      <div><dt>instagram</dt><dd><a href="https://instagram.com/eli.lang3" target="_blank" rel="noopener">@eli.lang3</a></dd></div>
+      <div><dt>based</dt><dd>washington, dc</dd></div>
+      <div><dt>booking</dt><dd>open</dd></div>
+    </dl>
 
-    <form class="form reveal" data-d="1" id="form">
-      <div class="field">
-        <input type="text" id="name" name="name" autocomplete="name" placeholder=" " required>
-        <label for="name">Name</label>
+    <form class="form" id="form">
+      <label class="field"><span>name</span>
+        <input type="text" name="name" autocomplete="name" required></label>
+      <label class="field"><span>email</span>
+        <input type="email" name="email" autocomplete="email" spellcheck="false" required></label>
+      <label class="field"><span>message</span>
+        <textarea name="message" rows="5" required></textarea></label>
+      <div class="form__foot">
+        <button class="send" type="submit">send</button>
+        <p class="form__note" id="note" aria-live="polite">opens your mail app, addressed to eli</p>
       </div>
-      <div class="field">
-        <input type="email" id="email" name="email" autocomplete="email" spellcheck="false" placeholder=" " required>
-        <label for="email">Email</label>
-      </div>
-      <div class="field">
-        <textarea id="message" name="message" placeholder=" " required></textarea>
-        <label for="message">Message</label>
-      </div>
-      <button class="btn" type="submit"><span>Send</span></button>
-      <p class="form-note" id="note" aria-live="polite"></p>
     </form>
   </div>
 </section>

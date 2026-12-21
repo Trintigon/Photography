@@ -209,7 +209,9 @@
       "id": "jesus-12",
       "group": "landscapes",
       "shape": "tile--full",
-      "mods": [],
+      "mods": [
+        "tile--right"
+      ],
       "alt": "The Washington Monument at sunset",
       "caption": "A plane on approach crosses behind the Washington Monument at sunset.",
       "place": "",
@@ -223,7 +225,9 @@
       "id": "river-rapids",
       "group": "landscapes",
       "shape": "tile--half",
-      "mods": [],
+      "mods": [
+        "tile--inset-l"
+      ],
       "alt": "A boulder standing in the rapids",
       "caption": "A boulder splits the whitewater below a wooded ridge.",
       "place": "",
@@ -237,7 +241,9 @@
       "id": "garden-dusk",
       "group": "landscapes",
       "shape": "tile--half",
-      "mods": [],
+      "mods": [
+        "tile--inset-r"
+      ],
       "alt": "A city garden going over at dusk",
       "caption": "Rowhouses stand behind a community garden at last light.",
       "place": "",
@@ -279,7 +285,9 @@
       "id": "dog-surf",
       "group": "landscapes",
       "shape": "tile--full",
-      "mods": [],
+      "mods": [
+        "tile--right"
+      ],
       "alt": "A dog walking out of the surf at sunset",
       "caption": "A dog walks out of the surf into the light.",
       "place": "",
