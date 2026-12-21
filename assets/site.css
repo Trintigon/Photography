@@ -154,6 +154,10 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 ::selection{background:var(--signal);color:#0c1119}
 
+.skip{position:absolute;left:-9999px;top:.75rem;z-index:200;padding:.5rem .9rem;background:var(--signal);color:#0c1119}
+.skip:focus{left:.75rem}
+main:focus{outline:none}
+
 :focus-visible{
   outline:2px solid var(--signal);
   outline-offset:3px;
@@ -796,10 +800,15 @@ body.lb-open .header{opacity:0;pointer-events:none;transition:opacity var(--fast
     gap:1.1rem;padding:0 var(--pad);
     background:var(--bg);
     clip-path:circle(0px at var(--ox,calc(100% - 2.2rem)) var(--oy,1.9rem));
-    transition:clip-path var(--slow) var(--ease-out);
+    /* hidden, not only clipped, so a closed menu cannot be tabbed into */
+    visibility:hidden;
+    overscroll-behavior:contain;
+    transition:clip-path var(--slow) var(--ease-out),visibility 0s linear var(--slow);
   }
   body.menu-open{overflow:hidden}
   body.menu-open .nav{
+    visibility:visible;
+    transition:clip-path var(--slow) var(--ease-out),visibility 0s;
     clip-path:circle(145% at var(--ox,calc(100% - 2.2rem)) var(--oy,1.9rem));
   }
   .brand{position:relative;z-index:80}
